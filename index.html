@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Selamat Ulang Tahun</title>
+ .foto{width:100%;height:45%;flex-shrink:0;object-fit:contain}
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;overflow:hidden;
-    background:linear-gradient(135deg,#c8e6c9,#a5d6a7);font-family:Georgia,'Times New Roman',serif;color:#3d2b30;padding:12px}
+    background:linear-gradient(135deg,#d2b08c,#b98f6a);font-family:Georgia,'Times New Roman',serif;color:#3d2b30;padding:12px}
   .panggung{position:relative;width:min(94vw,640px);aspect-ratio:3/2;perspective:1800px}
   button{font:inherit;cursor:pointer}
   button:focus-visible{outline:3px solid #3d2b30;outline-offset:4px}
@@ -47,7 +48,7 @@
   .nomor{margin-top:auto;font-size:.75rem;text-align:center;opacity:.6}
 
   /* TOMBOL DI TENGAH BUKU (HALAMAN 5) */
-  .tombol{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateZ(5px);width:92px;height:92px;border:0;border-radius:14px;
+  .tombol{position:absolute;left:75%;top:50%;transform:translate(-50%,-50%) translateZ(5px);width:92px;height:92px;border:0;border-radius:14px;
     background:#e91e63;color:#fff;font-size:1.3rem;box-shadow:0 7px 0 #880e4f;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;z-index:30}
   .tombol:active{box-shadow:0 2px 0 #880e4f;margin-top:5px}
   .akhir .tombol{opacity:1;visibility:visible;transition-delay:.9s}
@@ -58,8 +59,6 @@
   .pesan.tampil{display:flex}
   .konfeti{position:fixed;top:-20px;width:9px;height:14px;z-index:60;pointer-events:none;animation:jatuh 3s linear forwards}
   @keyframes jatuh{to{transform:translateY(110vh) rotate(720deg)}}
-  @media (prefers-color-scheme:dark){:root{color-scheme:dark}body{background:linear-gradient(135deg,#1b3a24,#24502f);color:#f4e9ec}.muka,.dasar,.pesan div{color:#3d2b30}}
-</style>
 </head>
 <body>
 
@@ -88,8 +87,8 @@
 const SAMPUL = "mat\nUltah";
 const HALAMAN = [
   { judul: "Por yuoh",  isi: "pepatah mengatakan, hal yang tidak terlihat, bukan berarti tidak ada, penggunaan ai yang baik bisa mengembalikan hal baik." },
-  { judul: "selamat",    isi: "hbd slebew sreskreskresk ; foto ig." },
-  { judul: "info",    isi: "ekhm, sekedar mengingatkan, sesama muslim dan muslimat kan memang sudah sepantasnya saling mengingatkan ; foto  tf." },
+  { judul: "selamat", isi: "hbd slebew sreskreskresk.", foto: "FOTO10.jpeg" },
+  { judul: "info",    isi: "ekhm, sekedar mengingatkan, sesama muslim dan muslimat kan memang sudah sepantasnya saling mengingatkan.", foto: "FOTO20.jpeg" },
   { judul: "p sv",     isi: "pada dasarnya bagitulah dunia, memang hidup itu penuh kejutan, contoh a kalo di tf 1jt kan mantap." },
   { judul: "last",   isi: "hbd tua." }
 ];
@@ -107,7 +106,12 @@ function isiMuka(el, n) {
   el.children[0].textContent = h.judul;
   el.children[1].textContent = h.isi;
   el.children[2].textContent = n;
-}
+   if (h.foto) {
+    const g = document.createElement("img");
+    g.src = h.foto;
+    g.className = "foto";
+    el.insertBefore(g, el.children[2]);
+  }
 
 /* lembar 1: sampul|hal 1, lembar 2: hal 2|hal 3, lembar 3: hal 4|hal 5 (kiri), dasar: kanan hal terakhir */
 const lembar = [[0,1],[2,3],[4,5]].map(([depan, belakang], i) => {
