@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selamat Ulang Tahun</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;overflow:hidden;
+    background:linear-gradient(135deg,#c8e6c9,#a5d6a7);font-family:Georgia,'Times New Roman',serif;color:#3d2b30;padding:12px}
+  .panggung{position:relative;width:min(94vw,640px);aspect-ratio:3/2;perspective:1800px}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid #3d2b30;outline-offset:4px}
+
+  /* KOTAK BERPITA */
+  .kado{position:absolute;left:50%;top:50%;width:min(62vw,260px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:14px;
+    background:#f8bbd0;box-shadow:0 18px 40px rgba(0,0,0,.28);z-index:20;transition:opacity .6s .7s,transform .6s .7s}
+  .pita{position:absolute;background:linear-gradient(90deg,#c2185b,#e91e63,#c2185b);transition:transform .8s ease-in}
+  .tegak{left:42%;width:16%;top:0;height:50%}
+  .tegak.bawah{top:50%}
+  .datar{top:42%;height:16%;left:0;width:50%;background:linear-gradient(#c2185b,#e91e63,#c2185b)}
+  .datar.kanan{left:50%}
+  .simpul{position:absolute;left:50%;top:50%;width:100%;transform:translate(-50%,-50%);transition:transform .6s,opacity .6s}
+  .buka .tegak{transform:translateY(-130%)}
+  .buka .tegak.bawah{transform:translateY(130%)}
+  .buka .datar{transform:translateX(-130%)}
+  .buka .datar.kanan{transform:translateX(130%)}
+  .buka .simpul{transform:translate(-50%,-50%) scale(1.8) rotate(25deg);opacity:0}
+  .buka.kado{opacity:0;transform:translate(-50%,-50%) scale(.6);pointer-events:none}
+
+  /* BUKU */
+  .buku{position:absolute;inset:0;opacity:0;transform:translateX(-25%) scale(.1);pointer-events:none;transform-style:preserve-3d;
+    transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .5s}
+  .buku.muncul{opacity:1;transform:translateX(-25%) scale(1);pointer-events:auto;cursor:pointer}
+  .buku.muncul.terbuka{transform:translateX(0) scale(1)}
+  .lembar,.dasar{position:absolute;top:0;left:50%;width:50%;height:100%}
+  .lembar{transform-style:preserve-3d;transform-origin:left center;transition:transform 1s ease-in-out}
+  .lembar.balik{transform:rotateY(-180deg)}
+  .muka,.dasar{background:#fffaf0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:7% 8%;overflow:hidden;
+    display:flex;flex-direction:column;gap:6%;border-radius:0 10px 10px 0;box-shadow:inset 14px 0 22px -16px rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.2)}
+  .muka{position:absolute;inset:0}
+  .belakang{transform:rotateY(180deg);border-radius:10px 0 0 10px;box-shadow:inset -14px 0 22px -16px rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.2)}
+  .sampul{background:#ad1457;color:#fff0d6;align-items:center;justify-content:center;text-align:center;border:3px double #ffd9a0}
+  .sampul h1{font-size:clamp(1.1rem,5vw,2rem);font-style:italic}
+  h2{font-size:clamp(.95rem,4vw,1.4rem);color:#ad1457}
+  .isi{font-size:clamp(.75rem,3.1vw,1rem);line-height:1.6;white-space:pre-line}
+  .nomor{margin-top:auto;font-size:.75rem;text-align:center;opacity:.6}
+
+  /* TOMBOL DI TENGAH BUKU (HALAMAN 5) */
+  .tombol{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateZ(5px);width:92px;height:92px;border:0;border-radius:14px;
+    background:#e91e63;color:#fff;font-size:1.3rem;box-shadow:0 7px 0 #880e4f;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;z-index:30}
+  .tombol:active{box-shadow:0 2px 0 #880e4f;margin-top:5px}
+  .akhir .tombol{opacity:1;visibility:visible;transition-delay:.9s}
+
+  .petunjuk{font-size:.95rem;text-align:center;min-height:1.4em}
+  .pesan{position:fixed;inset:0;background:rgba(40,10,25,.7);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .pesan div{background:#fffaf0;border-radius:18px;padding:28px;max-width:340px;text-align:center;font-size:1.2rem;line-height:1.6;white-space:pre-line}
+  .pesan.tampil{display:flex}
+  .konfeti{position:fixed;top:-20px;width:9px;height:14px;z-index:60;pointer-events:none;animation:jatuh 3s linear forwards}
+  @keyframes jatuh{to{transform:translateY(110vh) rotate(720deg)}}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark}body{background:linear-gradient(135deg,#1b3a24,#24502f);color:#f4e9ec}.muka,.dasar,.pesan div{color:#3d2b30}}
+</style>
+</head>
+<body>
+
+<div class="panggung">
+  <div class="buku" id="buku">
+    <div class="dasar" id="dasar"></div>
+  </div>
+  <button class="kado" id="kado" aria-label="Buka pita kado">
+    <span class="pita tegak"></span><span class="pita tegak bawah"></span>
+    <span class="pita datar"></span><span class="pita datar kanan"></span>
+    <svg class="simpul" viewBox="0 0 200 120" aria-hidden="true">
+      <g fill="#e91e63" stroke="#880e4f" stroke-width="3" stroke-linejoin="round">
+        <path d="M95 55 40 112 62 108 68 118 105 62Z"/><path d="M105 55 160 112 138 108 132 118 95 62Z"/>
+        <path d="M100 55C70 5 30 15 38 45S80 70 100 55Z"/><path d="M100 55C130 5 170 15 162 45S120 70 100 55Z"/>
+        <rect x="87" y="42" width="26" height="26" rx="8"/>
+      </g>
+    </svg>
+  </button>
+  <button class="tombol" id="tombol">press</button>
+</div>
+<p class="petunjuk" id="petunjuk">Klik pitanya</p>
+<div class="pesan" id="pesan"><div id="isiPesan"></div></div>
+
+<script>
+/* ========== ISI TEKSMU DI SINI ========== */
+const SAMPUL = "mat\nUltah";
+const HALAMAN = [
+  { judul: "Por yuoh",  isi: "Tulis ucapan halaman 1 di sini." },
+  { judul: "selamat",    isi: "Tulis cerita halaman 2 di sini." },
+  { judul: "info",    isi: "Tulis isi halaman 3 di sini." },
+  { judul: "moga",     isi: "Tulis doa halaman 4 di sini." },
+  { judul: "last",   isi: "Tulis penutup halaman 5 di sini." }
+];
+const PESAN_TOMBOL = "Selamat ulang tahun!\nSemoga semua harapanmu tercapai.\n\n(klik untuk menutup)";
+/* ======================================== */
+
+const $ = id => document.getElementById(id);
+const buku = $("buku"), panggung = buku.parentElement, petunjuk = $("petunjuk");
+
+function isiMuka(el, n) {
+  if (n === 0) { el.classList.add("sampul"); el.innerHTML = "<h1 class='isi'></h1>"; el.firstChild.textContent = SAMPUL; el.firstChild.style.fontSize = "clamp(1.1rem,5vw,2rem)"; return; }
+  const h = HALAMAN[n - 1];
+  if (!h) return;
+  el.innerHTML = "<h2></h2><p class='isi'></p><span class='nomor'></span>";
+  el.children[0].textContent = h.judul;
+  el.children[1].textContent = h.isi;
+  el.children[2].textContent = n;
+}
+
+/* lembar 1: sampul|hal 1, lembar 2: hal 2|hal 3, lembar 3: hal 4|hal 5 (kiri), dasar: kanan hal terakhir */
+const lembar = [[0,1],[2,3],[4,5]].map(([depan, belakang], i) => {
+  const l = document.createElement("div");
+  l.className = "lembar";
+  l.style.zIndex = 3 - i;
+  [depan, belakang].forEach((n, sisi) => {
+    const m = document.createElement("div");
+    m.className = "muka" + (sisi ? " belakang" : "");
+    isiMuka(m, n);
+    l.appendChild(m);
+  });
+  buku.appendChild(l);
+  return l;
+});
+
+let posisi = 0, sibuk = false;
+
+function balik(arah) {
+  const tujuan = posisi + arah;
+  if (sibuk || tujuan < 0 || tujuan > lembar.length) return;
+  sibuk = true;
+  const i = arah > 0 ? posisi : tujuan;
+  lembar[i].style.zIndex = 10;
+  lembar[i].classList.toggle("balik", arah > 0);
+  posisi = tujuan;
+  buku.classList.toggle("terbuka", posisi > 0);
+  panggung.classList.toggle("akhir", posisi === lembar.length);
+  petunjuk.textContent = posisi === 0 ? "Klik bukunya" : posisi === lembar.length ? "Tekan tombolnya" : "Klik kanan untuk lanjut, kiri untuk kembali";
+  setTimeout(() => { lembar[i].style.zIndex = arah > 0 ? i + 1 : 3 - i; sibuk = false; }, 1050);
+}
+
+$("kado").onclick = e => {
+  e.currentTarget.classList.add("buka");
+  petunjuk.textContent = "";
+  setTimeout(() => { buku.classList.add("muncul"); petunjuk.textContent = "Klik bukunya"; }, 1100);
+};
+
+buku.onclick = e => {
+  const kotak = panggung.getBoundingClientRect();
+  balik(posisi === 0 || e.clientX > kotak.left + kotak.width / 2 ? 1 : -1);
+};
+
+document.addEventListener("keydown", e => {
+  if (!buku.classList.contains("muncul")) return;
+  if (e.key === "ArrowRight") balik(1);
+  if (e.key === "ArrowLeft") balik(-1);
+});
+
+$("tombol").onclick = () => {
+  $("isiPesan").textContent = PESAN_TOMBOL;
+  $("pesan").classList.add("tampil");
+  const warna = ["#e91e63","#ffca28","#42a5f5","#ab47bc","#fff"];
+  for (let i = 0; i < 80; i++) {
+    const k = document.createElement("i");
+    k.className = "konfeti";
+    k.style.left = Math.random() * 100 + "vw";
+    k.style.background = warna[i % warna.length];
+    k.style.animationDelay = Math.random() * 1.2 + "s";
+    document.body.appendChild(k);
+    setTimeout(() => k.remove(), 4500);
+  }
+};
+$("pesan").onclick = () => $("pesan").classList.remove("tampil");
+</script>
+</body>
+</html>
